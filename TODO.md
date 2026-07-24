@@ -54,3 +54,11 @@
 - Plan git strategy
 - Design testing
 - Versioning
+
+## TODO Upgrades:
+[O] Update `_get_frame` to support
+- Parallel processing
+- multiple page operation at onece
+- threads
+- caching
+- editing

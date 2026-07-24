@@ -7,7 +7,12 @@ from typing import Self
 from PIL import Image
 
 from pytiffkit._backend.pillow import open_tiff
-from pytiffkit.exceptions import TiffFileNotFoundError
+from pytiffkit.exceptions import (
+    CloseDocumentError,
+    TiffFileNotFoundError,
+    TiffPageIndexError,
+)
+from pytiffkit.page import TiffPageCollection
 from pytiffkit.types import PathInput
 
 
@@ -17,6 +22,7 @@ class TiffDocument:
     def __init__(self, path: Path, image: Image.Image) -> None:
         self._path = path
         self._image = image
+        self._pages = TiffPageCollection(self)
         self._page_count = getattr(image, "n_frames", 1)
         self._format = image.format or "TIFF"
         self._closed = False
@@ -45,13 +51,21 @@ class TiffDocument:
         return self._path
 
     @property
+    def pages(self) -> TiffPageCollection:
+        """Return the document page collection"""
+        self._ensure_document_open()
+        return self._pages
+
+    @property
     def page_count(self) -> int:
         """Return the page count in the TIFF"""
+        self._ensure_document_open()
         return self._page_count
 
     @property
     def is_multipage(self) -> bool:
         """Return whether the TIFF contains multiple pages"""
+        self._ensure_document_open()
         return self._page_count > 1
 
     @property
@@ -64,13 +78,36 @@ class TiffDocument:
         """Return whether the document is closed"""
         return self._closed
 
+    def _ensure_document_open(self) -> None:
+        if self._closed:
+            raise CloseDocumentError(
+                "Cannot access this page because the TIFF document is closed."
+            )
+
+    def _get_frame(self, index: int) -> Image.Image:
+        """Select and return a TIFF frame"""
+
+        if self._closed:
+            raise CloseDocumentError(
+                "Cannot access TIFF frames after the document is closed."
+            )
+
+        if index < 0 or index >= self.page_count:
+            raise TiffPageIndexError(
+                f"Page index {index} is outside the valid range "
+                f"0 to {self.page_count - 1}"
+            )
+
+        self._image.seek(index)
+        return self._image.copy()
+
     def close(self) -> None:
         """This function closes the TIFF image"""
         if self._closed:
             return
 
         self._image.close()
-        self._close = True
+        self._closed = True
 
     def __enter__(self) -> Self:
         return self

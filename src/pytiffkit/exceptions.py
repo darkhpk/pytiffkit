@@ -16,3 +16,7 @@ class UnsupportedFormatError(TiffError):
 
 class CloseDocumentError(TiffError):
     """Error when the document already closed"""
+
+
+class TiffPageIndexError(TiffError, IndexError):
+    """Error when TIFF page index is out of the valid range"""

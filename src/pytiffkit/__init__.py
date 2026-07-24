@@ -3,7 +3,6 @@
 """
 
 from __future__ import annotations
-from ._version import __version__
 
 from pytiffkit.document import TiffDocument
 from pytiffkit.exceptions import (
@@ -11,8 +10,12 @@ from pytiffkit.exceptions import (
     InvalidTiffError,
     TiffError,
     TiffFileNotFoundError,
+    TiffPageIndexError,
     UnsupportedFormatError,
 )
+from pytiffkit.page import TiffPage
+
+from ._version import __version__
 
 __all__ = [
     "CloseDocumentError",
@@ -20,5 +23,8 @@ __all__ = [
     "TiffDocument",
     "TiffError",
     "TiffFileNotFoundError",
+    "TiffPage",
+    "TiffPageIndexError",
     "UnsupportedFormatError",
+    "__version__",
 ]
