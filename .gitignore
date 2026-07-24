@@ -98,6 +98,7 @@ Desktop.ini
 # Temporary files
 *.tmp
 *.temp
-
+TODO.md
+.dev-docs/
 # Local configuration
 local_settings.py

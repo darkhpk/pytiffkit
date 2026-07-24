@@ -1,0 +1,18 @@
+class TiffError(Exception):
+    """TIFF generic exception"""
+
+
+class TiffFileNotFoundError(TiffError, FileNotFoundError):
+    """Error when tiff file is not found"""
+
+
+class InvalidTiffError(TiffError):
+    """Error when the tiff is invalid or corrupted"""
+
+
+class UnsupportedFormatError(TiffError):
+    """Error when the format is unsupported"""
+
+
+class CloseDocumentError(TiffError):
+    """Error when the document already closed"""
