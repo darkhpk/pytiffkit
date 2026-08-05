@@ -7,10 +7,11 @@ from pytiffkit.exceptions import (
     CloseDocumentError,
     TiffPageIndexError,
 )
+from pytiffkit.image import TiffImage
 
 if TYPE_CHECKING:
     from pytiffkit.document import TiffDocument
-
+    
 
 class TiffPage:
     """Represent one page inside a TIFF document"""
@@ -63,6 +64,14 @@ class TiffPage:
 
         image = self._get_image()
         return image.mode
+
+    @property
+    def image(self) -> TiffImage:
+        image = self._get_image()
+
+        return TiffImage(
+            image.copy()
+        )
 
     def _ensure_document_open(self) -> None:
         if self._document.closed:
