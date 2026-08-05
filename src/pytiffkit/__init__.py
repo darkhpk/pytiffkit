@@ -13,6 +13,7 @@ from pytiffkit.exceptions import (
     TiffPageIndexError,
     UnsupportedFormatError,
 )
+from pytiffkit.metadata import TiffMetadata, TiffTag
 from pytiffkit.page import TiffPage
 
 from ._version import __version__
@@ -23,8 +24,10 @@ __all__ = [
     "TiffDocument",
     "TiffError",
     "TiffFileNotFoundError",
+    "TiffMetadata",
     "TiffPage",
     "TiffPageIndexError",
+    "TiffTag",
     "UnsupportedFormatError",
     "__version__",
 ]

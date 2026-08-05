@@ -24,3 +24,28 @@
                 f"{page.width}x{page.height}, "
                 f"mode={page.mode}"
             )
+
+## Metadata
+    from tiffcraft import TiffDocument
+
+
+    with TiffDocument.open("document.tif") as document:
+        print(f"Pages: {document.page_count}")
+
+        for page in document.pages:
+            print(
+                f"Page {page.number}: "
+                f"{page.width}x{page.height}"
+            )
+
+            print(
+                f"Software: "
+                f"{page.metadata.software}"
+            )
+
+            for tag in page.metadata:
+                print(
+                    tag.id,
+                    tag.name,
+                    tag.value,
+                )

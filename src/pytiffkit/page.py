@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Iterator, Sequence
 from typing import TYPE_CHECKING, overload
 
+from pytiffkit._backend.pillow import read_metadata
 from pytiffkit.exceptions import (
     CloseDocumentError,
     TiffPageIndexError,
@@ -10,6 +11,7 @@ from pytiffkit.exceptions import (
 from pytiffkit.image import TiffImage
 
 if TYPE_CHECKING:
+    from pytiffkit import TiffMetadata
     from pytiffkit.document import TiffDocument
     
 
@@ -56,6 +58,16 @@ class TiffPage:
         self._ensure_document_open()
 
         return self.width, self.height
+
+    @property
+    def metadata(self) -> TiffMetadata:
+        """Return metadata associated with this page"""
+        self._ensure_document_open()
+
+        image = self._document._image
+        image.seek(self._index)
+        
+        return read_metadata(image)
 
     @property
     def mode(self) -> str:
