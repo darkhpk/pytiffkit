@@ -20,3 +20,6 @@ class CloseDocumentError(TiffError):
 
 class TiffPageIndexError(TiffError, IndexError):
     """Error when TIFF page index is out of the valid range"""
+
+class TiffOutputExistsError(TiffError, FileExistsError):
+    """Error when an output file exists and overwrite is disabled"""

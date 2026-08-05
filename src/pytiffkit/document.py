@@ -4,7 +4,7 @@ from pathlib import Path
 from types import TracebackType
 from typing import Self
 
-from PIL import Image
+from PIL import Image, TiffImagePlugin
 
 from pytiffkit._backend.pillow import open_tiff
 from pytiffkit.exceptions import (
@@ -84,6 +84,49 @@ class TiffDocument:
                 "Cannot access this page because the TIFF document is closed."
             )
 
+    def _copy_frame(self, index: int) -> Image.Image:
+        """Return an independent copy of a TIFF frame."""
+
+        if self.closed:
+            raise CloseDocumentError(
+                "Cannot copy a page after the TIFF document is closed."
+            )
+
+        if index < 0 or index >= self.page_count:
+            raise TiffPageIndexError(
+                f"Page index {index} is outside the valid range "
+                f"0 to {self.page_count - 1}"
+            )
+
+        self._image.seek(index)
+        return self._image.copy()
+
+    def _copy_frame_tiffinfo(self, index: int) -> TiffImagePlugin.ImageFileDirectory_v2:
+        """Copy the raw TIFF tags belonging to one frame"""
+        if self.closed:
+            raise CloseDocumentError(
+                "Cannot access metadata after the document is closed."
+            )
+
+        if index < 0 or index >= self.page_count:
+            raise TiffPageIndexError(
+                f"Page index {index} is outside the valid range "
+                f"0 to {self.page_count - 1}."
+            )
+
+        self._image.seek(index)
+
+        output = TiffImagePlugin.ImageFileDirectory_v2()
+        tag_data = getattr(self._image, "tag_v2", None)
+
+        if tag_data is None:
+            return output
+
+        for tag_id, value in tag_data.items():
+            output[tag_id] = value
+
+        return output
+
     def _get_frame(self, index: int) -> Image.Image:
         """Select and return a TIFF frame"""
 
@@ -100,6 +143,20 @@ class TiffDocument:
 
         self._image.seek(index)
         return self._image.copy()
+
+    def extract_page(
+        self,
+        index: int,
+        destination: PathInput,
+        *,
+        overwrite: bool = False
+    ) -> Path:
+        """Extract one page into an individual TIFF file"""
+
+        return self.pages[index].save(
+            destination,
+            overwrite=overwrite
+        )
 
     def close(self) -> None:
         """This function closes the TIFF image"""

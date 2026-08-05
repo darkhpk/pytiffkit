@@ -1,9 +1,10 @@
 from pathlib import Path
 
-from PIL import Image, TiffTags, UnidentifiedImageError
+from PIL import Image, TiffImagePlugin, TiffTags, UnidentifiedImageError
 
 from pytiffkit.exceptions import InvalidTiffError, UnsupportedFormatError
 from pytiffkit.metadata import TiffMetadata, TiffTag
+from pytiffkit.SaveOptions import SaveOptions
 
 TIFF_FORMATS = {"TIFF", "TIF", "tiff", "tif"}
 
@@ -54,3 +55,23 @@ def read_metadata(image: Image.Image) -> TiffMetadata:
         )
 
     return TiffMetadata(tags)
+
+def save_tiff_page(
+    image: Image.Image,
+    destination: Path,
+    *,
+    tiffinfo: TiffImagePlugin.ImageFileDirectory_v2 | None = None,
+) -> None:
+    """Save one image as a single-page TIFF"""
+
+    save_arguments: SaveOptions = {
+        "format": "TIFF",
+    }
+
+    if tiffinfo is not None:
+        save_arguments["tiffinfo"] = tiffinfo
+
+    image.save(
+        destination,
+        **save_arguments,
+    )

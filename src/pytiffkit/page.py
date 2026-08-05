@@ -1,14 +1,17 @@
 from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
+from pathlib import Path
 from typing import TYPE_CHECKING, overload
 
-from pytiffkit._backend.pillow import read_metadata
+from pytiffkit._backend.pillow import read_metadata, save_tiff_page
+from pytiffkit._internal.paths import prepare_output_path
 from pytiffkit.exceptions import (
     CloseDocumentError,
     TiffPageIndexError,
 )
 from pytiffkit.image import TiffImage
+from pytiffkit.types import PathInput
 
 if TYPE_CHECKING:
     from pytiffkit import TiffMetadata
@@ -84,6 +87,32 @@ class TiffPage:
         return TiffImage(
             image.copy()
         )
+
+    def save(
+        self,
+        destination: PathInput,
+        *,
+        overwrite: bool = False,
+    ) -> Path:
+        """Save this page as an independent TIFF file"""
+        output_path = prepare_output_path(
+            destination,
+            overwrite=overwrite
+        )
+
+        image = self._document._copy_frame(self.index)
+        tiffinfo = self._document._copy_frame_tiffinfo(self.index)
+
+        try:
+            save_tiff_page(
+                image,
+                output_path,
+                tiffinfo=tiffinfo
+            )
+        finally:
+            image.close()
+
+        return output_path
 
     def _ensure_document_open(self) -> None:
         if self._document.closed:

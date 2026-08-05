@@ -8,6 +8,7 @@ from pytiffkit import (
     InvalidTiffError,
     TiffDocument,
     TiffFileNotFoundError,
+    TiffOutputExistsError,
     TiffPageIndexError,
     UnsupportedFormatError,
 )
@@ -68,3 +69,19 @@ def test_page_pixels_open_document(tmp_path: Path) -> None:
 
     with pytest.raises(CloseDocumentError):
         _ = page.width
+
+def test_page_save_does_not_overwrite_by_default(tmp_path: Path) -> None:
+    source_path = tmp_path / "source.tif"
+    output_path = tmp_path / "output.tif"
+
+    Image.new("RGB", (100, 100)).save(
+        source_path,
+        format="TIFF",
+    )
+
+    output_path.write_bytes(b"existing content")
+
+    with TiffDocument.open(source_path) as document, pytest.raises(TiffOutputExistsError):
+            document.pages[0].save(output_path)
+
+    assert output_path.read_bytes() == b"existing content"
